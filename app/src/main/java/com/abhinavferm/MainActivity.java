@@ -1,6 +1,8 @@
 package com.abhinavferm;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -14,6 +16,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Locale;
+import java.net.URLEncoder;
 
 public class MainActivity extends Activity {
     private final int navy=Color.rgb(17,34,59), teal=Color.rgb(0,150,136);
@@ -94,12 +97,14 @@ public class MainActivity extends Activity {
     private void showSaleCalculator() {
         LinearLayout form=new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(8),dp(8),dp(8),dp(4));
+        EditText customer=new EditText(this); customer.setSingleLine(true); customer.setHint("Customer name (optional)");
+        EditText phone=new EditText(this); phone.setSingleLine(true); phone.setHint("Customer WhatsApp number (10-digit India)"); phone.setInputType(3);
         EditText product=new EditText(this); product.setSingleLine(true); product.setHint("Product name");
         EditText price=new EditText(this); price.setSingleLine(true); price.setHint("Unit price (₹)");
         price.setInputType(8194);
         EditText qty=new EditText(this); qty.setSingleLine(true); qty.setHint("Quantity");
         qty.setInputType(2); qty.setText("1");
-        form.addView(product); form.addView(price); form.addView(qty);
+        form.addView(customer); form.addView(phone); form.addView(product); form.addView(price); form.addView(qty);
         new AlertDialog.Builder(this).setTitle("New sale • Quick calculator")
             .setMessage("Enter one item to calculate a sample bill total.")
             .setView(form)
@@ -107,6 +112,8 @@ public class MainActivity extends Activity {
             .setPositiveButton("Calculate",(dialog,which)->{
                 try {
                     String name=product.getText().toString().trim();
+                    String customerName=customer.getText().toString().trim();
+                    String customerPhone=phone.getText().toString().trim();
                     double unit=Double.parseDouble(price.getText().toString().trim());
                     int count=Integer.parseInt(qty.getText().toString().trim());
                     if(name.isEmpty() || unit<0 || count<1) throw new Exception();
@@ -119,6 +126,21 @@ public class MainActivity extends Activity {
                     Toast.makeText(this,"Enter a product, valid price and quantity.",Toast.LENGTH_LONG).show();
                 }
             }).show();
+    }
+    private void openWhatsApp(String rawPhone, String bill) {
+        String digits = rawPhone.replaceAll("[^0-9]", "");
+        if (digits.length() == 10) digits = "91" + digits;
+        if (digits.length() < 11 || digits.length() > 15) {
+            Toast.makeText(this, "Enter a valid number with country code (India: 10 digits is enough).", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            String url = "https://wa.me/" + digits + "?text=" + URLEncoder.encode(bill, "UTF-8");
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Unable to open WhatsApp. Please check the number and app.", Toast.LENGTH_LONG).show();
+        }
     }
     private String money(double n){ return String.format(Locale.US,"%.2f",n); }
     private TextView label(String value,int size,int color,boolean bold) {
