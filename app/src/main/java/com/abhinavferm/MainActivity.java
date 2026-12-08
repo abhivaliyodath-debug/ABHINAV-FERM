@@ -118,10 +118,15 @@ public class MainActivity extends Activity {
                     int count=Integer.parseInt(qty.getText().toString().trim());
                     if(name.isEmpty() || unit<0 || count<1) throw new Exception();
                     double total=unit*count;
+                    String bill = "ABHINAV FERM - BILL SUMMARY\\n"
+                        + (customerName.isEmpty() ? "" : "Customer: " + customerName + "\\n")
+                        + "Product: " + name + "\\nQuantity: " + count
+                        + "\\nUnit price: ₹" + money(unit) + "\\nTotal: ₹" + money(total)
+                        + "\\n\\nPreview summary only. Official saved invoice/PDF will be added with billing and database.";
                     new AlertDialog.Builder(this).setTitle("Bill total")
-                        .setMessage(name+"\n"+count+" × ₹"+money(unit)+"\n\nTotal: ₹"+money(total)
-                            +"\n\nPreview only — this bill is not saved yet.")
-                        .setPositiveButton("Done",null).show();
+                        .setMessage(bill)
+                        .setNegativeButton("Close",null)
+                        .setPositiveButton("WhatsApp",(d,w)->openWhatsApp(customerPhone,bill)).show();
                 } catch(Exception e) {
                     Toast.makeText(this,"Enter a product, valid price and quantity.",Toast.LENGTH_LONG).show();
                 }
